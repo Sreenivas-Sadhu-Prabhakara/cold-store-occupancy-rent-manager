@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Cold Store Occupancy &amp; Rent Manager · Open MSME</title>
+<meta name="description" content="A free, single-binary tool for cold stores that rent space by the bag: chamber occupancy, lots in and out with owner and grade, rent accrued per bag-month on the store's own rules, storage receipts and exit bills. Runs on your own machine.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Cold Store Rent <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Agriculture · India</p>
+    <h1>Cold store occupancy and rent manager</h1>
+    <p class="lede">A potato or produce cold store rents space by the bag, by the month. This keeps the books that the ledger keeps badly: what is in which chamber, whose it is, what grade, and what rent each lot has run up — and it prints the storage receipt at the gate going in and the exit bill going out.</p>
+    <div class="who">
+      <span class="pill">Standalone cold-storage operators</span>
+      <span class="pill reg">State cold-storage licence · WDRA where registered</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p><strong>Chamber occupancy.</strong> Each chamber has a capacity in bags. On any date you choose, the tool shows how many bags each chamber holds, how many are free, how full it is, its approximate weight, and how many lots and depositors are in it. A lot that would overfill a chamber on any day — including a back-dated one — is refused, and so is cutting a chamber's capacity below what it has already held.</p>
+    <p><strong>Lots in, with owner and grade.</strong> A lot is one deposit: one depositor, one commodity and grade, one chamber, one day. It gets the next storage receipt number (<code>R-0001</code>, <code>R-0002</code> …) and the receipt prints at once: the store's name and licence number, the depositor, commodity, variety, grade, bag marks, bags, nominal weight, chamber, the agreed rent, and the rent rules in words.</p>
+    <p><strong>Bags out, with an exit bill.</strong> Release some or all of a lot's bags on a date. The tool works out how long the bags were stored, how many months that is chargeable for under your rules, and prices it: bags × rent per bag-month × chargeable months, plus any handling charge per bag and any tax rate you have set. It shows the bill before you issue it, then numbers it (<code>B-0001</code> …) and prints it with the lot's running account. An issued bill is frozen — changing your rates later never rewrites it. A bill issued in error is voided, not deleted, so the number series has no unexplained gaps.</p>
+    <p><strong>Rent accrued automatically.</strong> Every lot with bags still in store shows the rent those bags have run up to the end of the day you are looking at, unbilled. Money received — an advance at deposit, a settlement at exit — is recorded against the lot, and the books show billed, paid and due for each lot and the whole store.</p>
+    <p><strong>Gate register and spreadsheet.</strong> Every bag in and out between two dates, in date order, ready to print. The whole stock and rent register downloads as a CSV for your accountant.</p>
+
+    <h2>Worked example</h2>
+    <p>Rules: a part month of up to 15 days is half a month, longer is a full month; one-month minimum; ₹2 a bag handling on release; no tax. Ramesh deposits <strong>600 bags</strong> of seed potato on <strong>20 February</strong> at <strong>₹12.50 a bag-month</strong>, receipt R-0001.</p>
+    <pre>Release 200 bags on 5 May
+  stored          20 Feb → 5 May = 2 months 15 days
+  charged for     2½ months   (15 days ≤ 15 → half)
+  rent            200 × ₹12.50 × 2½ = ₹6,250.00
+  handling        200 × ₹2.00       =   ₹400.00
+  bill B-0001                         ₹6,650.00
+
+Paid ₹5,000 the same day → balance due ₹1,650.00
+
+400 bags still in at the end of 5 May, counted as leaving 6 May
+  stored          2 months 16 days → 3 months
+  accrued, unbilled  400 × ₹12.50 × 3 = ₹15,000.00</pre>
+    <p>Every figure is computed in whole paise and rounded half-up once, on the bill total — never per bag — so it adds up to the paisa.</p>
+
+    <h2>How the rent period is counted</h2>
+    <ul>
+      <li>The day a lot comes in is counted; the day it goes out is not. In on 1 March, out on 1 April is exactly one month.</li>
+      <li>A month runs to the same date next month, or to that month's last day if it is shorter: 31 January to 28 February is a month.</li>
+      <li>A part month is charged one of three ways, your choice: <em>as a full month</em>; <em>as half a month up to N days, full beyond</em>; or <em>by the day</em> at one thirtieth of a month.</li>
+      <li>A <em>minimum</em> number of months and a <em>season cap</em> are optional. Set both to the same number and the rent becomes a flat per-bag season charge, which is how many potato stores bill.</li>
+    </ul>
+
+    <h2>The rules it works with</h2>
+    <p><strong>State cold-storage licensing.</strong> Several states license and regulate cold stores under their own law — for example the <strong>West Bengal Cold Storage (Licensing and Regulation) Act, 1966</strong> and the <strong>Uttar Pradesh Cold Storage Regulation Act, 1976</strong>. What a receipt must state, how rent is fixed, and the season dates differ by state and are sometimes notified each year. This tool does not encode any state's rules: it prints your licence number on every receipt and bill, and charges rent exactly as <em>you</em> set it. Check your licence conditions and your state's current notifications.</p>
+    <p><strong>WDRA.</strong> The <strong>Warehousing (Development and Regulation) Act, 2007</strong> set up the Warehousing Development and Regulatory Authority, which registers warehouses — cold stores included — and under which registered warehouses issue negotiable warehouse receipts. If your store is registered, its WDRA number prints on your documents. <strong>The receipt this tool prints is the store's own storage receipt, not a negotiable warehouse receipt</strong>, and it says so on its face.</p>
+    <p><strong>GST.</strong> Storage and warehousing of agricultural produce is exempt from GST under <strong>Notification No. 12/2017–Central Tax (Rate)</strong>, so the tax rate on an exit bill starts at 0%. Whether your commodity counts as agricultural produce, and whether any other charge on the bill is taxable, is a question for your tax adviser — the rate is a setting labelled <em>check current rules</em>.</p>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+    <pre>git clone https://github.com/Sreenivas-Sadhu-Prabhakara/cold-store-occupancy-rent-manager
+cd cold-store-occupancy-rent-manager
+go build -o cold-store-occupancy-rent-manager .
+./cold-store-occupancy-rent-manager
+
+# choose a different port or data file
+./cold-store-occupancy-rent-manager -addr 127.0.0.1:8137 -data ~/cold-store-books.json
+
+# run the tests
+go test ./...</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. Start under <strong>Store &amp; chambers</strong>: your store's name and licence number, your rent rules, and one row per chamber with its capacity in bags. Then book lots in.</p>
+
+    <h2>What it stores</h2>
+    <p>One JSON file at the path given by <code>-data</code>, shown in the interface. It is written with owner-only permissions and atomically — to a temporary file, then renamed into place — so an interrupted write cannot corrupt the books you had. Back it up by copying that file. The tool binds to loopback and makes <strong>no outbound network call of any kind</strong>: no account, no telemetry, no update check.</p>
+
+    <div class="featgrid">
+      <div class="feat"><h3>Occupancy on any date</h3><p>Bags, free space, percent full, weight, lots and depositors per chamber and for the store.</p></div>
+      <div class="feat"><h3>Capacity enforced</h3><p>A deposit, an edit or a voided bill that would overfill a chamber on any day is refused.</p></div>
+      <div class="feat"><h3>Storage receipt</h3><p>Numbered, printable, with your licence number and the rent rules in words.</p></div>
+      <div class="feat"><h3>Exit bill</h3><p>Previewed before it is issued, frozen once it is, voidable but never deleted.</p></div>
+      <div class="feat"><h3>Rent accrued</h3><p>Per lot and in total, on the bags still in, to the end of any day.</p></div>
+      <div class="feat"><h3>Advances and payments</h3><p>Money received against each lot; billed, paid and due at a glance.</p></div>
+    </div>
+
+    <div class="note">
+      <p><strong>Scope.</strong> It does not move part of a lot between chambers (correct the lot's chamber, or release and re-book), track loans against stock, weigh anything, track temperature, or file anything with any authority. Rent rules, the handling charge and the tax rate are yours to set; none is a statutory figure. This is a book-keeping aid, not legal or tax advice.</p>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

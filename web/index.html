@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Cold Store Occupancy &amp; Rent Manager · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Cold Store Rent <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your books are stored"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap" id="app">
+
+  <section class="hero">
+    <p class="eyebrow">Agriculture · India</p>
+    <h1>Cold store occupancy and rent manager</h1>
+    <p class="lede">What is in which chamber, whose it is, and what rent it has run up. Book a lot in and print the storage receipt; release bags and print the exit bill. Rent accrues per bag-month on rules you set.</p>
+    <div class="who">
+      <span class="pill">Standalone potato &amp; produce cold stores</span>
+      <span class="pill reg">State cold-storage licence · WDRA where registered</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <div class="siteline">
+    <p class="hint" id="terms-line"></p>
+    <div class="field">
+      <label for="asof">Books as of <span class="hint">end of this day</span></label>
+      <input type="date" id="asof">
+    </div>
+  </div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="occupancy" aria-pressed="true">Occupancy</button>
+    <button type="button" data-tab="lots" aria-pressed="false">Lots &amp; rent</button>
+    <button type="button" data-tab="deposit" aria-pressed="false">Book a lot in</button>
+    <button type="button" data-tab="release" aria-pressed="false">Release &amp; bill</button>
+    <button type="button" data-tab="gate" aria-pressed="false">Gate register</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Store &amp; chambers</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── occupancy ───────── -->
+  <section class="card panel" id="panel-occupancy">
+    <h2>Chamber occupancy</h2>
+    <div class="counts" id="store-counts"></div>
+    <div class="tablewrap">
+      <table class="breakdown board" id="chamber-table">
+        <thead><tr><th>Chamber</th><th class="num">Capacity</th><th class="num">In store</th><th class="num">Free</th><th>Full</th><th class="num">Weight (t)</th><th class="num">Lots</th><th class="num">Depositors</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="no-chambers" hidden>No chambers yet. Add them under <strong>Store &amp; chambers</strong>.</p>
+  </section>
+
+  <!-- ───────── lots ───────── -->
+  <section class="card panel" id="panel-lots" hidden>
+    <h2>Lots, stock and rent</h2>
+    <p class="hint"><strong>Accrued</strong> is the rent on bags still in store as if they left tomorrow morning — not yet billed. <strong>Due</strong> is bills issued less money received; a negative due is an advance held.</p>
+    <div class="row2 filters">
+      <div class="field">
+        <label for="lot-filter">Find <span class="hint">receipt, name, phone, commodity or grade</span></label>
+        <input type="text" id="lot-filter" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="lot-show">Show</label>
+        <select id="lot-show">
+          <option value="in">Lots with bags in store</option>
+          <option value="all">All lots</option>
+          <option value="due">Lots with money due</option>
+        </select>
+      </div>
+    </div>
+    <div class="tablewrap">
+      <table class="breakdown board" id="lot-table">
+        <thead><tr><th>Receipt</th><th>Depositor</th><th>Commodity · grade</th><th>Ch.</th><th>In</th><th class="num">Bags in</th><th class="num">Out</th><th class="num">Balance</th><th class="num">Rate</th><th class="num">Accrued</th><th class="num">Billed</th><th class="num">Paid</th><th class="num">Due</th><th></th></tr></thead>
+        <tbody></tbody>
+        <tfoot></tfoot>
+      </table>
+    </div>
+    <div class="btnrow"><a class="btn ghost" id="csv-link" href="api/register.csv">Download register (CSV)</a></div>
+  </section>
+
+  <!-- ───────── deposit ───────── -->
+  <section class="card panel" id="panel-deposit" hidden>
+    <h2 id="lot-form-title">Book a lot in</h2>
+    <form id="lot-form" novalidate>
+      <input type="hidden" id="lf-receipt">
+      <div class="row3">
+        <div class="field"><label for="lf-name">Depositor</label><input type="text" id="lf-name" required></div>
+        <div class="field"><label for="lf-phone">Phone</label><input type="text" id="lf-phone" inputmode="tel"></div>
+        <div class="field"><label for="lf-address">Village / address</label><input type="text" id="lf-address"></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="lf-commodity">Commodity</label><input type="text" id="lf-commodity" list="commodities" value="Potato" required></div>
+        <div class="field"><label for="lf-variety">Variety</label><input type="text" id="lf-variety" placeholder="e.g. Kufri Jyoti"></div>
+        <div class="field"><label for="lf-grade">Grade</label><input type="text" id="lf-grade" list="grades" placeholder="e.g. Seed, Ware"></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="lf-chamber">Chamber</label><select id="lf-chamber"></select></div>
+        <div class="field"><label for="lf-indate">Date in</label><input type="date" id="lf-indate" required></div>
+        <div class="field"><label for="lf-marks">Bag marks <span class="hint">as stencilled</span></label><input type="text" id="lf-marks"></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="lf-bags">Bags in</label><input type="number" id="lf-bags" min="1" step="1" required></div>
+        <div class="field"><label for="lf-kg">Weight per bag <span class="hint">kg, nominal</span></label><input type="number" id="lf-kg" min="0" step="1" value="50"></div>
+        <div class="field"><label for="lf-rate">Rent per bag per month <span class="hint">₹</span></label><input type="text" id="lf-rate" inputmode="decimal"></div>
+      </div>
+      <div class="field"><label for="lf-note">Note</label><input type="text" id="lf-note"></div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit" id="lf-save">Book in and issue receipt</button>
+        <button class="btn ghost" type="button" id="lf-cancel" hidden>Cancel edit</button>
+        <button class="btn ghost" type="button" id="lf-delete" hidden>Delete this lot</button>
+      </div>
+    </form>
+    <datalist id="commodities"><option value="Potato"><option value="Onion"><option value="Apple"><option value="Chilli (dry)"><option value="Seed potato"><option value="Kinnow"><option value="Tamarind"></datalist>
+    <datalist id="grades"><option value="Seed"><option value="Ware"><option value="Gulla"><option value="Kirri"><option value="Chhatta"><option value="Mixed"></datalist>
+    <p class="note">A lot that would overfill its chamber on any day is refused. Raise the chamber's capacity under Store &amp; chambers only if the room really holds more — a stacking limit is a safety limit.</p>
+  </section>
+
+  <!-- ───────── release ───────── -->
+  <section class="card panel" id="panel-release" hidden>
+    <h2>Release bags and issue the exit bill</h2>
+    <div class="row3">
+      <div class="field"><label for="rl-lot">Lot</label><select id="rl-lot"></select></div>
+      <div class="field"><label for="rl-date">Date out</label><input type="date" id="rl-date"></div>
+      <div class="field"><label for="rl-bags">Bags out</label><input type="number" id="rl-bags" min="1" step="1"></div>
+    </div>
+    <div class="field"><label for="rl-note">Note <span class="hint">gate pass, vehicle, who collected</span></label><input type="text" id="rl-note"></div>
+    <div id="rl-quote"></div>
+    <div class="btnrow"><button class="btn primary" type="button" id="rl-issue" disabled>Issue exit bill</button></div>
+
+    <h3 class="sub">Money received against this lot</h3>
+    <div class="row3">
+      <div class="field"><label for="py-date">Date</label><input type="date" id="py-date"></div>
+      <div class="field"><label for="py-amount">Amount <span class="hint">₹</span></label><input type="text" id="py-amount" inputmode="decimal"></div>
+      <div class="field"><label for="py-note">Note <span class="hint">cash, UPI ref, advance</span></label><input type="text" id="py-note"></div>
+    </div>
+    <div class="btnrow"><button class="btn ghost" type="button" id="py-save">Record payment</button></div>
+
+    <h3 class="sub">Lot account</h3>
+    <div id="lot-account"><p class="empty">Choose a lot.</p></div>
+  </section>
+
+  <!-- ───────── gate register ───────── -->
+  <section class="card panel" id="panel-gate" hidden>
+    <h2>Gate register — bags in and out</h2>
+    <div class="row2">
+      <div class="field"><label for="gt-from">From</label><input type="date" id="gt-from"></div>
+      <div class="field"><label for="gt-to">To</label><input type="date" id="gt-to"></div>
+    </div>
+    <div class="counts" id="gate-counts"></div>
+    <div class="tablewrap">
+      <table class="breakdown board" id="gate-table">
+        <thead><tr><th>Date</th><th>In / out</th><th>Ref</th><th>Lot</th><th>Depositor</th><th>Commodity · grade</th><th>Ch.</th><th class="num">Bags</th><th class="num">Bill total</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="btnrow"><button class="btn ghost" type="button" id="gt-print">Print register</button></div>
+  </section>
+
+  <!-- ───────── settings ───────── -->
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>Store details and rent rules</h2>
+    <form id="settings-form" novalidate>
+      <div class="row2">
+        <div class="field"><label for="st-name">Store name</label><input type="text" id="st-name"></div>
+        <div class="field"><label for="st-phone">Phone</label><input type="text" id="st-phone"></div>
+      </div>
+      <div class="field"><label for="st-address">Address</label><input type="text" id="st-address"></div>
+      <div class="row3">
+        <div class="field"><label for="st-licence">Cold-storage licence no. <span class="hint">as issued by your state</span></label><input type="text" id="st-licence"></div>
+        <div class="field"><label for="st-wdra">WDRA registration <span class="hint">only if registered</span></label><input type="text" id="st-wdra"></div>
+        <div class="field"><label for="st-gstin">GSTIN <span class="hint">if any</span></label><input type="text" id="st-gstin"></div>
+      </div>
+      <h3 class="sub">How rent is charged</h3>
+      <div class="row3">
+        <div class="field">
+          <label for="st-rounding">A part month is charged</label>
+          <select id="st-rounding">
+            <option value="full">as a full month</option>
+            <option value="half">as half or full, by days</option>
+            <option value="days">by the day (1/30 month)</option>
+          </select>
+        </div>
+        <div class="field"><label for="st-halfdays">Half month up to <span class="hint">days, for the half rule</span></label><input type="number" id="st-halfdays" min="1" max="29" step="1"></div>
+        <div class="field"><label for="st-default-rate">Default rent <span class="hint">₹ per bag-month</span></label><input type="text" id="st-default-rate" inputmode="decimal"></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="st-min">Minimum charge <span class="hint">months, 0 = none</span></label><input type="number" id="st-min" min="0" max="24" step="1"></div>
+        <div class="field"><label for="st-max">Season cap <span class="hint">months, 0 = none</span></label><input type="number" id="st-max" min="0" max="36" step="1"></div>
+        <div class="field"><label for="st-handling">Handling <span class="hint">₹ per bag released</span></label><input type="text" id="st-handling" inputmode="decimal"></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="st-tax">Tax on exit bill <span class="hint">%, check current rules</span></label><input type="text" id="st-tax" inputmode="decimal"></div>
+      </div>
+      <p class="note">Set the minimum and the cap to the same number of months to charge a flat per-bag season rent. The tax rate starts at 0% because storage of agricultural produce is generally exempt from GST — check current rules for what you store and whether any charge on the bill is taxable. Changing these rules never changes a bill already issued.</p>
+      <div class="btnrow"><button class="btn primary" type="submit">Save store details</button></div>
+    </form>
+
+    <h3 class="sub">Chambers</h3>
+    <div class="tablewrap">
+      <table class="breakdown board" id="chamber-edit-table">
+        <thead><tr><th>Id</th><th>Name</th><th class="num">Capacity (bags)</th><th>Note</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <form id="chamber-form" novalidate>
+      <div class="row3">
+        <div class="field"><label for="ch-id">Id <span class="hint">short, e.g. C1</span></label><input type="text" id="ch-id"></div>
+        <div class="field"><label for="ch-name">Name</label><input type="text" id="ch-name" placeholder="Chamber 1, ground floor"></div>
+        <div class="field"><label for="ch-cap">Capacity <span class="hint">bags</span></label><input type="number" id="ch-cap" min="1" step="1"></div>
+      </div>
+      <div class="field"><label for="ch-note">Note <span class="hint">temperature, racks, crop</span></label><input type="text" id="ch-note"></div>
+      <div class="btnrow"><button class="btn ghost" type="submit">Save chamber</button></div>
+    </form>
+    <p class="note" id="data-file-full"></p>
+  </section>
+
+</main>
+
+<!-- ───────── printable receipt / bill ───────── -->
+<section class="doc" id="doc" hidden aria-label="Printable document">
+  <div class="doc-actions btnrow">
+    <button class="btn primary" type="button" id="doc-print">Print</button>
+    <button class="btn ghost" type="button" id="doc-close">Close</button>
+  </div>
+  <div id="doc-body"></div>
+</section>
+
+<footer class="foot" id="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed · your books stay on this machine</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+# the built binary
+/cold-store-occupancy-rent-manager
+/cold-store-occupancy-rent-manager.exe
+
+# the store's books — depositors' names and money, never commit them
+*-data.json
+*-data.json.tmp-*
+*.csv
+
+# scratch
+.tmp/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/
